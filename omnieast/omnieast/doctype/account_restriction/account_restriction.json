@@ -10,6 +10,7 @@
   "include_child_accounts",
   "section_accounts",
   "accounts",
+  "except_accounts",
   "roles",
   "description"
  ],
@@ -55,6 +56,13 @@
    "description": "These accounts, and every entry posted to them, are hidden. Accounts of any company."
   },
   {
+   "fieldname": "except_accounts",
+   "fieldtype": "Table MultiSelect",
+   "label": "Except",
+   "options": "Account Restriction Account",
+   "description": "Accounts inside the ones above that stay visible and usable, with the accounts under them. An entry that also posts to a hidden account stays hidden."
+  },
+  {
    "fieldname": "roles",
    "fieldtype": "Table MultiSelect",
    "label": "From Roles",
@@ -69,7 +77,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-26 20:00:00.000000",
+ "modified": "2026-11-29 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Omnieast",
  "name": "Account Restriction",

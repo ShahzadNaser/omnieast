@@ -2,7 +2,8 @@
 
 Rules are kept in Desk (doctype Account Restriction: accounts + roles). A user who has one of a rule's roles
 does not see the rule's accounts (with their sub-accounts when "Include Child Accounts" is set) nor any
-document of the covered doctypes that posts to them:
+document of the covered doctypes that posts to them. Accounts in the rule's "Except" table (with their
+sub-accounts) stay visible even when they lie inside a hidden group:
 
 - `get_permission_query_conditions`: lists, counts, Report Builder, exports, link searches, the account tree;
 - `has_permission`: opening a single document (form, URL, API, print).
@@ -41,15 +42,29 @@ def _load_rules() -> list[dict]:
 	for name in frappe.get_all("Account Restriction", filters={"enabled": 1}, pluck="name"):
 		rule = frappe.get_doc("Account Restriction", name)
 		roles = sorted({d.role for d in rule.roles if d.role and d.role not in PROTECTED_ROLES})
-		accounts = {d.account for d in rule.accounts if d.account}
-		if rule.include_child_accounts:
-			accounts |= _descendants(accounts)
+		accounts = get_rule_accounts(rule) - get_excepted_accounts(rule)
 		if roles and accounts:
 			rules.append({"roles": roles, "accounts": sorted(accounts)})
 	return rules
 
 
+def get_rule_accounts(rule) -> set[str]:
+	"""The rule's Accounts, with their sub-accounts when "Include Child Accounts" is set (Except not applied)."""
+	accounts = {d.account for d in rule.accounts if d.account}
+	if rule.include_child_accounts:
+		accounts |= _descendants(accounts)
+	return accounts
+
+
+def get_excepted_accounts(rule) -> set[str]:
+	"""The rule's Except accounts with every account under them: these stay visible."""
+	excepted = {d.account for d in rule.get("except_accounts") or [] if d.account}
+	return excepted | _descendants(excepted)
+
+
 def _descendants(accounts: set[str]) -> set[str]:
+	if not accounts:
+		return set()
 	result = set()
 	for row in frappe.get_all("Account", filters={"name": ["in", list(accounts)]}, fields=["lft", "rgt"]):
 		result.update(
