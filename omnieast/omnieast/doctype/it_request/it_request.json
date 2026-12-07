@@ -1,0 +1,1208 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-06 14:11:13.688860",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "request_type",
+  "employee",
+  "employee_name",
+  "company",
+  "company_abbr",
+  "column_break_common",
+  "request_date",
+  "requested_by",
+  "department",
+  "designation",
+  "branch",
+  "letter_head",
+  "section_reason",
+  "reason",
+  "attachment",
+  "section_new_user",
+  "iqama_no",
+  "start_date",
+  "copy_access_from",
+  "column_break_nu_systems",
+  "need_erpnext",
+  "need_jawaplus",
+  "need_focus",
+  "need_internet",
+  "need_outlook_id",
+  "need_department_id",
+  "other_systems",
+  "column_break_nu_equipment",
+  "need_pc",
+  "need_laptop",
+  "need_mobile",
+  "need_desk_phone",
+  "other_equipment",
+  "device_cost",
+  "section_email",
+  "email_user_type",
+  "other_user_detail",
+  "contact_no",
+  "column_break_email",
+  "outlook_access",
+  "mobile_access",
+  "password_required",
+  "other_email_facility",
+  "email_cost",
+  "section_telephone",
+  "telephone_ext_no",
+  "other_phone_facility",
+  "column_break_telephone",
+  "ext_access",
+  "local_access",
+  "national_access",
+  "mobile_call_access",
+  "isd_access",
+  "section_services",
+  "services_required",
+  "section_cctv",
+  "cctv_live_view",
+  "cctv_remote_playback",
+  "cctv_recorded_video",
+  "cctv_location",
+  "cctv_area",
+  "column_break_cctv",
+  "playback_date",
+  "playback_from_time",
+  "playback_to_time",
+  "section_data_recovery",
+  "deleted_on",
+  "file_name",
+  "column_break_data_recovery",
+  "file_type",
+  "file_type_other",
+  "full_path",
+  "section_door",
+  "door_name",
+  "column_break_door",
+  "id_card_access",
+  "door_password_access",
+  "section_shared_folder",
+  "shared_folder_name",
+  "column_break_shared_folder",
+  "folder_custodian",
+  "folder_custodian_name",
+  "section_shared_users",
+  "shared_users",
+  "section_visitor",
+  "visitor_company",
+  "visitor_first_name",
+  "visitor_initials",
+  "visitor_contact_no",
+  "column_break_visitor",
+  "visitor_department",
+  "building_name",
+  "visitor_relationship",
+  "section_visitor_hardware",
+  "hw_desktop",
+  "hw_laptop",
+  "hw_telephone",
+  "column_break_visitor_hw",
+  "hw_network_logon",
+  "hw_internet",
+  "section_visitor_period",
+  "access_from_date",
+  "access_to_date",
+  "column_break_visitor_period",
+  "access_from_time",
+  "access_to_time",
+  "section_call_center",
+  "call_date",
+  "call_time",
+  "column_break_call_center",
+  "source_number",
+  "destination_number",
+  "section_wfh",
+  "wfh_desktop",
+  "wfh_laptop",
+  "antivirus_installed",
+  "column_break_wfh_net",
+  "net_fiber",
+  "net_dsl_4g",
+  "column_break_wfh_conn",
+  "conn_wifi",
+  "conn_cable",
+  "section_gadget_request",
+  "items_required",
+  "gadget_remark_type",
+  "section_gadget_transfer",
+  "asset",
+  "transfer_date",
+  "priority",
+  "column_break_gadget_transfer",
+  "new_department",
+  "new_cabin_no",
+  "section_jawaplus_price",
+  "jp_service",
+  "column_break_jawaplus_price",
+  "jp_category",
+  "section_price_lines",
+  "price_lines",
+  "section_declaration",
+  "declaration_text",
+  "declaration_accepted",
+  "section_it",
+  "processed_by",
+  "processed_on",
+  "user_name_issued",
+  "extension_no",
+  "email_id_issued",
+  "column_break_it",
+  "it_remarks",
+  "section_flags",
+  "is_isd",
+  "needs_edit_rights",
+  "need_dept_head",
+  "need_hr_manager",
+  "need_it_manager",
+  "need_director_it",
+  "need_md",
+  "need_ceo",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "default": "ITR-.company_abbr.-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "ITR-.company_abbr.-.YYYY.-.#####",
+   "print_hide": 1,
+   "reqd": 1
+  },
+  {
+   "bold": 1,
+   "fieldname": "request_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Request Type",
+   "options": "IT Request Type",
+   "reqd": 1
+  },
+  {
+   "description": "The person the request is for",
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Employee",
+   "options": "Employee",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "employee.employee_name",
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Employee Name",
+   "read_only": 1
+  },
+  {
+   "description": "Taken from the Employee",
+   "fetch_from": "employee.company",
+   "fetch_if_empty": 1,
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "read_only_depends_on": "eval:doc.employee",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "company.abbr",
+   "fieldname": "company_abbr",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Company Abbr",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_common",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "request_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Request Date",
+   "reqd": 1
+  },
+  {
+   "default": "__user",
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "label": "Requested By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.department",
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.designation",
+   "fieldname": "designation",
+   "fieldtype": "Link",
+   "label": "Designation",
+   "options": "Designation",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.branch",
+   "fetch_if_empty": 1,
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "options": "Branch"
+  },
+  {
+   "fetch_from": "company.default_letter_head",
+   "fieldname": "letter_head",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Letter Head",
+   "options": "Letter Head",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "section_reason",
+   "fieldtype": "Section Break",
+   "label": "Reason"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason / Purpose",
+   "reqd": 1
+  },
+  {
+   "fieldname": "attachment",
+   "fieldtype": "Attach",
+   "label": "Attachment"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='New User'",
+   "fieldname": "section_new_user",
+   "fieldtype": "Section Break",
+   "label": "New User"
+  },
+  {
+   "fetch_from": "employee.saudi_id_iqama_number",
+   "fetch_if_empty": 1,
+   "fieldname": "iqama_no",
+   "fieldtype": "Data",
+   "label": "Iqama No",
+   "mandatory_depends_on": "eval:doc.request_type=='New User'"
+  },
+  {
+   "fetch_from": "employee.date_of_joining",
+   "fetch_if_empty": 1,
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "Start Date",
+   "mandatory_depends_on": "eval:doc.request_type=='New User'"
+  },
+  {
+   "description": "Give the same access as this employee",
+   "fieldname": "copy_access_from",
+   "fieldtype": "Link",
+   "label": "Copy Access From",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "column_break_nu_systems",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "need_erpnext",
+   "fieldtype": "Check",
+   "label": "ERPNext"
+  },
+  {
+   "default": "0",
+   "fieldname": "need_jawaplus",
+   "fieldtype": "Check",
+   "label": "JawaPlus"
+  },
+  {
+   "default": "0",
+   "fieldname": "need_focus",
+   "fieldtype": "Check",
+   "label": "Focus"
+  },
+  {
+   "default": "0",
+   "fieldname": "need_internet",
+   "fieldtype": "Check",
+   "label": "Internet"
+  },
+  {
+   "default": "0",
+   "fieldname": "need_outlook_id",
+   "fieldtype": "Check",
+   "label": "Outlook ID"
+  },
+  {
+   "default": "0",
+   "fieldname": "need_department_id",
+   "fieldtype": "Check",
+   "label": "Department ID"
+  },
+  {
+   "fieldname": "other_systems",
+   "fieldtype": "Small Text",
+   "label": "Other Systems"
+  },
+  {
+   "fieldname": "column_break_nu_equipment",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "need_pc",
+   "fieldtype": "Check",
+   "label": "PC"
+  },
+  {
+   "default": "0",
+   "fieldname": "need_laptop",
+   "fieldtype": "Check",
+   "label": "Laptop"
+  },
+  {
+   "default": "0",
+   "fieldname": "need_mobile",
+   "fieldtype": "Check",
+   "label": "Mobile"
+  },
+  {
+   "default": "0",
+   "fieldname": "need_desk_phone",
+   "fieldtype": "Check",
+   "label": "Desk Phone"
+  },
+  {
+   "fieldname": "other_equipment",
+   "fieldtype": "Data",
+   "label": "Other Equipment"
+  },
+  {
+   "fieldname": "device_cost",
+   "fieldtype": "Currency",
+   "label": "Device Cost"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='Email ID Request'",
+   "fieldname": "section_email",
+   "fieldtype": "Section Break",
+   "label": "Email ID"
+  },
+  {
+   "fieldname": "email_user_type",
+   "fieldtype": "Select",
+   "label": "Email User Type",
+   "mandatory_depends_on": "eval:doc.request_type=='Email ID Request'",
+   "options": "\nCompany Employee\nOther"
+  },
+  {
+   "depends_on": "eval:doc.email_user_type=='Other'",
+   "fieldname": "other_user_detail",
+   "fieldtype": "Data",
+   "label": "Other User Detail",
+   "mandatory_depends_on": "eval:doc.request_type=='Email ID Request' && doc.email_user_type=='Other'"
+  },
+  {
+   "fieldname": "contact_no",
+   "fieldtype": "Data",
+   "label": "Contact No",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "column_break_email",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "outlook_access",
+   "fieldtype": "Check",
+   "label": "Outlook Access"
+  },
+  {
+   "default": "0",
+   "fieldname": "mobile_access",
+   "fieldtype": "Check",
+   "label": "Mobile Access"
+  },
+  {
+   "default": "0",
+   "fieldname": "password_required",
+   "fieldtype": "Check",
+   "label": "Password Required"
+  },
+  {
+   "fieldname": "other_email_facility",
+   "fieldtype": "Data",
+   "label": "Other Email Facility"
+  },
+  {
+   "fieldname": "email_cost",
+   "fieldtype": "Currency",
+   "label": "Email Cost"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='Telephone Access'",
+   "description": "Tick at least one access",
+   "fieldname": "section_telephone",
+   "fieldtype": "Section Break",
+   "label": "Telephone Access"
+  },
+  {
+   "fieldname": "telephone_ext_no",
+   "fieldtype": "Data",
+   "label": "Telephone Ext No"
+  },
+  {
+   "fieldname": "other_phone_facility",
+   "fieldtype": "Data",
+   "label": "Other Phone Facility"
+  },
+  {
+   "fieldname": "column_break_telephone",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "ext_access",
+   "fieldtype": "Check",
+   "label": "Extension Access"
+  },
+  {
+   "default": "0",
+   "fieldname": "local_access",
+   "fieldtype": "Check",
+   "label": "Local Access"
+  },
+  {
+   "default": "0",
+   "fieldname": "national_access",
+   "fieldtype": "Check",
+   "label": "National Access"
+  },
+  {
+   "default": "0",
+   "fieldname": "mobile_call_access",
+   "fieldtype": "Check",
+   "label": "Mobile Call Access"
+  },
+  {
+   "default": "0",
+   "fieldname": "isd_access",
+   "fieldtype": "Check",
+   "label": "ISD Access"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='IT Service Request' || doc.request_type=='JawaPlus Service'",
+   "fieldname": "section_services",
+   "fieldtype": "Section Break",
+   "label": "Services"
+  },
+  {
+   "fieldname": "services_required",
+   "fieldtype": "Small Text",
+   "label": "Services Required",
+   "mandatory_depends_on": "eval:doc.request_type=='IT Service Request' || doc.request_type=='JawaPlus Service'"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='CCTV Request'",
+   "description": "Tick at least one",
+   "fieldname": "section_cctv",
+   "fieldtype": "Section Break",
+   "label": "CCTV"
+  },
+  {
+   "default": "0",
+   "fieldname": "cctv_live_view",
+   "fieldtype": "Check",
+   "label": "Live View"
+  },
+  {
+   "default": "0",
+   "fieldname": "cctv_remote_playback",
+   "fieldtype": "Check",
+   "label": "Remote Playback"
+  },
+  {
+   "default": "0",
+   "fieldname": "cctv_recorded_video",
+   "fieldtype": "Check",
+   "label": "Recorded Video"
+  },
+  {
+   "fieldname": "cctv_location",
+   "fieldtype": "Data",
+   "label": "Location",
+   "mandatory_depends_on": "eval:doc.request_type=='CCTV Request'"
+  },
+  {
+   "fieldname": "cctv_area",
+   "fieldtype": "Data",
+   "label": "Area"
+  },
+  {
+   "fieldname": "column_break_cctv",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "playback_date",
+   "fieldtype": "Date",
+   "label": "Playback Date",
+   "mandatory_depends_on": "eval:doc.request_type=='CCTV Request' && (doc.cctv_remote_playback || doc.cctv_recorded_video)"
+  },
+  {
+   "fieldname": "playback_from_time",
+   "fieldtype": "Time",
+   "label": "Playback From Time"
+  },
+  {
+   "fieldname": "playback_to_time",
+   "fieldtype": "Time",
+   "label": "Playback To Time"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='Data Recovery'",
+   "fieldname": "section_data_recovery",
+   "fieldtype": "Section Break",
+   "label": "Data Recovery"
+  },
+  {
+   "fieldname": "deleted_on",
+   "fieldtype": "Datetime",
+   "label": "Deleted On"
+  },
+  {
+   "fieldname": "file_name",
+   "fieldtype": "Data",
+   "label": "File Name",
+   "mandatory_depends_on": "eval:doc.request_type=='Data Recovery'"
+  },
+  {
+   "fieldname": "column_break_data_recovery",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "file_type",
+   "fieldtype": "Data",
+   "label": "File Type"
+  },
+  {
+   "fieldname": "file_type_other",
+   "fieldtype": "Data",
+   "label": "File Type (Other)"
+  },
+  {
+   "description": "Only files on a network path can be recovered",
+   "fieldname": "full_path",
+   "fieldtype": "Data",
+   "label": "Full Path",
+   "mandatory_depends_on": "eval:doc.request_type=='Data Recovery'"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='Door Access'",
+   "description": "Tick at least one access",
+   "fieldname": "section_door",
+   "fieldtype": "Section Break",
+   "label": "Door Access"
+  },
+  {
+   "fieldname": "door_name",
+   "fieldtype": "Data",
+   "label": "Door Name",
+   "mandatory_depends_on": "eval:doc.request_type=='Door Access'"
+  },
+  {
+   "fieldname": "column_break_door",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "id_card_access",
+   "fieldtype": "Check",
+   "label": "ID Card Access"
+  },
+  {
+   "default": "0",
+   "fieldname": "door_password_access",
+   "fieldtype": "Check",
+   "label": "Door Password Access"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='Shared Folder Access'",
+   "fieldname": "section_shared_folder",
+   "fieldtype": "Section Break",
+   "label": "Shared Folder Access"
+  },
+  {
+   "fieldname": "shared_folder_name",
+   "fieldtype": "Data",
+   "label": "Shared Folder Name",
+   "mandatory_depends_on": "eval:doc.request_type=='Shared Folder Access'"
+  },
+  {
+   "fieldname": "column_break_shared_folder",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "folder_custodian",
+   "fieldtype": "Link",
+   "label": "Folder Custodian",
+   "options": "Employee"
+  },
+  {
+   "fetch_from": "folder_custodian.employee_name",
+   "fieldname": "folder_custodian_name",
+   "fieldtype": "Data",
+   "label": "Folder Custodian Name",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.request_type=='Shared Folder Access'",
+   "fieldname": "section_shared_users",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "shared_users",
+   "fieldtype": "Table",
+   "label": "Shared Users",
+   "mandatory_depends_on": "eval:doc.request_type=='Shared Folder Access'",
+   "options": "IT Request Shared User"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='Visitor Network Access'",
+   "fieldname": "section_visitor",
+   "fieldtype": "Section Break",
+   "label": "Visitor"
+  },
+  {
+   "fieldname": "visitor_company",
+   "fieldtype": "Data",
+   "label": "Visitor Company",
+   "mandatory_depends_on": "eval:doc.request_type=='Visitor Network Access'"
+  },
+  {
+   "fieldname": "visitor_first_name",
+   "fieldtype": "Data",
+   "label": "Visitor First Name",
+   "mandatory_depends_on": "eval:doc.request_type=='Visitor Network Access'"
+  },
+  {
+   "fieldname": "visitor_initials",
+   "fieldtype": "Data",
+   "label": "Visitor Initials"
+  },
+  {
+   "fieldname": "visitor_contact_no",
+   "fieldtype": "Data",
+   "label": "Visitor Contact No",
+   "mandatory_depends_on": "eval:doc.request_type=='Visitor Network Access'",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "column_break_visitor",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "visitor_department",
+   "fieldtype": "Link",
+   "label": "Visitor Department",
+   "options": "Department"
+  },
+  {
+   "fieldname": "building_name",
+   "fieldtype": "Data",
+   "label": "Building Name"
+  },
+  {
+   "fieldname": "visitor_relationship",
+   "fieldtype": "Data",
+   "label": "Relationship"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='Visitor Network Access'",
+   "fieldname": "section_visitor_hardware",
+   "fieldtype": "Section Break",
+   "label": "Hardware / Access"
+  },
+  {
+   "default": "0",
+   "fieldname": "hw_desktop",
+   "fieldtype": "Check",
+   "label": "Desktop"
+  },
+  {
+   "default": "0",
+   "fieldname": "hw_laptop",
+   "fieldtype": "Check",
+   "label": "Laptop"
+  },
+  {
+   "default": "0",
+   "fieldname": "hw_telephone",
+   "fieldtype": "Check",
+   "label": "Telephone"
+  },
+  {
+   "fieldname": "column_break_visitor_hw",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "hw_network_logon",
+   "fieldtype": "Check",
+   "label": "Network Logon"
+  },
+  {
+   "default": "0",
+   "fieldname": "hw_internet",
+   "fieldtype": "Check",
+   "label": "Internet"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='Visitor Network Access'",
+   "description": "At most the number of days in IT Request Settings (7 by default). Times left blank mean office hours.",
+   "fieldname": "section_visitor_period",
+   "fieldtype": "Section Break",
+   "label": "Access Period"
+  },
+  {
+   "fieldname": "access_from_date",
+   "fieldtype": "Date",
+   "label": "Access From Date",
+   "mandatory_depends_on": "eval:doc.request_type=='Visitor Network Access'"
+  },
+  {
+   "fieldname": "access_to_date",
+   "fieldtype": "Date",
+   "label": "Access To Date",
+   "mandatory_depends_on": "eval:doc.request_type=='Visitor Network Access'"
+  },
+  {
+   "fieldname": "column_break_visitor_period",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "access_from_time",
+   "fieldtype": "Time",
+   "label": "Access From Time"
+  },
+  {
+   "fieldname": "access_to_time",
+   "fieldtype": "Time",
+   "label": "Access To Time"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='Call Center Recording'",
+   "fieldname": "section_call_center",
+   "fieldtype": "Section Break",
+   "label": "Call Center Recording"
+  },
+  {
+   "fieldname": "call_date",
+   "fieldtype": "Date",
+   "label": "Call Date",
+   "mandatory_depends_on": "eval:doc.request_type=='Call Center Recording'"
+  },
+  {
+   "fieldname": "call_time",
+   "fieldtype": "Time",
+   "label": "Call Time"
+  },
+  {
+   "fieldname": "column_break_call_center",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "source_number",
+   "fieldtype": "Data",
+   "label": "Source Number",
+   "mandatory_depends_on": "eval:doc.request_type=='Call Center Recording'"
+  },
+  {
+   "fieldname": "destination_number",
+   "fieldtype": "Data",
+   "label": "Destination Number",
+   "mandatory_depends_on": "eval:doc.request_type=='Call Center Recording'"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='Work From Home'",
+   "fieldname": "section_wfh",
+   "fieldtype": "Section Break",
+   "label": "Work From Home"
+  },
+  {
+   "default": "0",
+   "fieldname": "wfh_desktop",
+   "fieldtype": "Check",
+   "label": "Desktop"
+  },
+  {
+   "default": "0",
+   "fieldname": "wfh_laptop",
+   "fieldtype": "Check",
+   "label": "Laptop"
+  },
+  {
+   "default": "0",
+   "fieldname": "antivirus_installed",
+   "fieldtype": "Check",
+   "label": "Antivirus Installed"
+  },
+  {
+   "fieldname": "column_break_wfh_net",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "net_fiber",
+   "fieldtype": "Check",
+   "label": "Fiber"
+  },
+  {
+   "default": "0",
+   "fieldname": "net_dsl_4g",
+   "fieldtype": "Check",
+   "label": "DSL / 4G"
+  },
+  {
+   "fieldname": "column_break_wfh_conn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "conn_wifi",
+   "fieldtype": "Check",
+   "label": "Wi-Fi"
+  },
+  {
+   "default": "0",
+   "fieldname": "conn_cable",
+   "fieldtype": "Check",
+   "label": "Cable"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='IT Gadget Request'",
+   "fieldname": "section_gadget_request",
+   "fieldtype": "Section Break",
+   "label": "IT Gadget Request"
+  },
+  {
+   "fieldname": "items_required",
+   "fieldtype": "Small Text",
+   "label": "Items Required",
+   "mandatory_depends_on": "eval:doc.request_type=='IT Gadget Request'"
+  },
+  {
+   "fieldname": "gadget_remark_type",
+   "fieldtype": "Select",
+   "label": "Remark Type",
+   "options": "\nAbuse\nDamage\nOthers"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='IT Gadget Transfer'",
+   "fieldname": "section_gadget_transfer",
+   "fieldtype": "Section Break",
+   "label": "IT Gadget Transfer"
+  },
+  {
+   "fieldname": "asset",
+   "fieldtype": "Link",
+   "label": "IT Gadget No",
+   "mandatory_depends_on": "eval:doc.request_type=='IT Gadget Transfer'",
+   "options": "Asset"
+  },
+  {
+   "fieldname": "transfer_date",
+   "fieldtype": "Date",
+   "label": "Transfer Date",
+   "mandatory_depends_on": "eval:doc.request_type=='IT Gadget Transfer'"
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "label": "Priority",
+   "options": "\nUrgent\nNon Urgent"
+  },
+  {
+   "fieldname": "column_break_gadget_transfer",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "new_department",
+   "fieldtype": "Link",
+   "label": "New Department",
+   "options": "Department"
+  },
+  {
+   "fieldname": "new_cabin_no",
+   "fieldtype": "Data",
+   "label": "New Cabin No"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='JawaPlus Price Update'",
+   "fieldname": "section_jawaplus_price",
+   "fieldtype": "Section Break",
+   "label": "JawaPlus Price Update"
+  },
+  {
+   "fieldname": "jp_service",
+   "fieldtype": "Data",
+   "label": "Service",
+   "mandatory_depends_on": "eval:doc.request_type=='JawaPlus Price Update'"
+  },
+  {
+   "fieldname": "column_break_jawaplus_price",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "jp_category",
+   "fieldtype": "Data",
+   "label": "Category"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='JawaPlus Price Update'",
+   "fieldname": "section_price_lines",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "price_lines",
+   "fieldtype": "Table",
+   "label": "Price Lines",
+   "mandatory_depends_on": "eval:doc.request_type=='JawaPlus Price Update'",
+   "options": "IT Request Price Line"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='New User' || doc.request_type=='Email ID Request' || doc.request_type=='Visitor Network Access' || doc.request_type=='Work From Home'",
+   "fieldname": "section_declaration",
+   "fieldtype": "Section Break",
+   "label": "Declaration"
+  },
+  {
+   "fieldname": "declaration_text",
+   "fieldtype": "HTML",
+   "label": "Declaration Text"
+  },
+  {
+   "default": "0",
+   "fieldname": "declaration_accepted",
+   "fieldtype": "Check",
+   "label": "I accept the declaration above"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_it",
+   "fieldtype": "Section Break",
+   "label": "IT Department Use Only",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "processed_by",
+   "fieldtype": "Link",
+   "label": "Processed By",
+   "options": "User",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "processed_on",
+   "fieldtype": "Datetime",
+   "label": "Processed On",
+   "permlevel": 1
+  },
+  {
+   "depends_on": "eval:doc.request_type=='New User' || doc.request_type=='Visitor Network Access'",
+   "fieldname": "user_name_issued",
+   "fieldtype": "Data",
+   "label": "User Name Issued",
+   "permlevel": 1
+  },
+  {
+   "depends_on": "eval:doc.request_type=='New User'",
+   "fieldname": "extension_no",
+   "fieldtype": "Data",
+   "label": "Extension No",
+   "permlevel": 1
+  },
+  {
+   "depends_on": "eval:doc.request_type=='Email ID Request'",
+   "fieldname": "email_id_issued",
+   "fieldtype": "Data",
+   "label": "Email ID Issued",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_it",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "it_remarks",
+   "fieldtype": "Small Text",
+   "label": "IT Remarks",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "section_flags",
+   "fieldtype": "Section Break",
+   "hidden": 1,
+   "label": "Workflow Flags"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_isd",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Is ISD",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "needs_edit_rights",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Needs Edit Rights",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "need_dept_head",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Needs Department Head",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "need_hr_manager",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Needs HR Manager",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "need_it_manager",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Needs IT Manager",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "need_director_it",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Needs Director IT",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "need_md",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Needs MD",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "need_ceo",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Needs CEO",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "IT Request",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-06 14:17:59.354401",
+ "modified_by": "Administrator",
+ "module": "jawaerp",
+ "name": "IT Request",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Employee",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "IT User",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "request_type,employee_name",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "employee_name",
+ "track_changes": 1
+}

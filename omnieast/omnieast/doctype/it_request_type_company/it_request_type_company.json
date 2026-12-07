@@ -1,0 +1,73 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "need_dept_head",
+  "need_hr_manager",
+  "need_it_manager",
+  "need_director_it",
+  "need_md",
+  "need_ceo"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "need_dept_head",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Department Head"
+  },
+  {
+   "fieldname": "need_hr_manager",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "HR Manager"
+  },
+  {
+   "fieldname": "need_it_manager",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "IT Manager"
+  },
+  {
+   "fieldname": "need_director_it",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Director IT"
+  },
+  {
+   "fieldname": "need_md",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "MD"
+  },
+  {
+   "fieldname": "need_ceo",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "CEO"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-06 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "jawaerp",
+ "name": "IT Request Type Company",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
