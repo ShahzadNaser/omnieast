@@ -15,8 +15,8 @@ REQUEST_TYPES = (
 
 
 def execute():
-	frappe.reload_doc("jawaerp", "doctype", "it_request_type_company")
-	frappe.reload_doc("jawaerp", "doctype", "it_request_type")
+	frappe.reload_doc("omnieast", "doctype", "it_request_type_company")
+	frappe.reload_doc("omnieast", "doctype", "it_request_type")
 	for name in REQUEST_TYPES:
 		if frappe.db.exists("IT Request Type", name):
 			continue
