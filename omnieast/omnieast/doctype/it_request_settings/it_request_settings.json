@@ -1,0 +1,56 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "undertaking_text",
+  "email_declaration_text",
+  "visitor_max_days"
+ ],
+ "fields": [
+  {
+   "description": "Shown on New User, Visitor Network Access and Work From Home requests",
+   "fieldname": "undertaking_text",
+   "fieldtype": "Text Editor",
+   "label": "Undertaking Text"
+  },
+  {
+   "description": "Shown on Email ID Requests",
+   "fieldname": "email_declaration_text",
+   "fieldtype": "Text Editor",
+   "label": "Email Declaration Text"
+  },
+  {
+   "default": "7",
+   "description": "Longest Visitor Network Access period, in days",
+   "fieldname": "visitor_max_days",
+   "fieldtype": "Int",
+   "label": "Visitor Max Days"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-06 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "jawaerp",
+ "name": "IT Request Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
