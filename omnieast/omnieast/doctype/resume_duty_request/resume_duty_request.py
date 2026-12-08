@@ -6,6 +6,9 @@
 It can only be submitted when the employee has a check-in (Employee Checkin, fed by the biometric
 devices) on or after the resume date. On submit the leave is marked as resumed (Leave Application >
 Resumed On); the leave's own status and workflow are not touched.
+
+Back-to-back leaves (a chain, see get_leave_chain) need one request: it can be made from any of them,
+covers the whole chain's dates, and marks every leave of the chain as resumed.
 """
 
 import frappe
@@ -13,7 +16,14 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_days, formatdate, get_link_to_form, getdate, today
 
-from omnieast.overrides.resume_duty import REQUIRED_FIELD, get_expected_resume_date, get_holidays
+from omnieast.overrides.resume_duty import (
+	REQUEST_FIELD,
+	REQUIRED_FIELD,
+	RESUMED_ON_FIELD,
+	get_expected_resume_date,
+	get_holidays,
+	get_leave_chain,
+)
 
 HR_ROLES = {"System Manager", "HR Manager", "HR User"}
 
@@ -45,27 +55,29 @@ class ResumeDutyRequest(Document):
 		self.status = "Resumed"
 
 	def on_submit(self):
-		frappe.db.set_value(
-			"Leave Application",
-			self.leave_application,
-			{"custom_resumed_on": self.resume_date, "custom_resume_duty_request": self.name},
-		)
-		frappe.get_doc("Leave Application", self.leave_application).add_comment(
-			"Info",
-			_("Duty resumed on {0} ({1}).").format(
-				formatdate(self.resume_date), get_link_to_form(self.doctype, self.name)
-			),
-		)
+		for leave in get_chain(self.leave_application):
+			frappe.db.set_value(
+				"Leave Application",
+				leave.name,
+				{RESUMED_ON_FIELD: self.resume_date, REQUEST_FIELD: self.name},
+			)
+			frappe.get_doc("Leave Application", leave.name).add_comment(
+				"Info",
+				_("Duty resumed on {0} ({1}).").format(
+					formatdate(self.resume_date), get_link_to_form(self.doctype, self.name)
+				),
+			)
 
 	def before_cancel(self):
 		self.status = "Cancelled"
 
 	def on_cancel(self):
-		if frappe.db.get_value("Leave Application", self.leave_application, "custom_resume_duty_request") == self.name:
+		# every leave this request marked, also if the chain has changed since
+		for leave_name in frappe.get_all(
+			"Leave Application", filters={REQUEST_FIELD: self.name}, pluck="name"
+		):
 			frappe.db.set_value(
-				"Leave Application",
-				self.leave_application,
-				{"custom_resumed_on": None, "custom_resume_duty_request": None},
+				"Leave Application", leave_name, {RESUMED_ON_FIELD: None, REQUEST_FIELD: None}
 			)
 
 	def validate_employee(self):
@@ -101,16 +113,18 @@ class ResumeDutyRequest(Document):
 				)
 			)
 
-		if not leave.get(REQUIRED_FIELD):
+		chain = get_chain(self.leave_application)
+		if not any(row.get(REQUIRED_FIELD) for row in chain):
 			frappe.throw(
 				_("Leave Application {0} does not need a Resume Duty Request.").format(
 					get_link_to_form("Leave Application", self.leave_application)
 				)
 			)
 
+		# the whole chain: the employee is expected back after its last leave
 		self.leave_type = leave.leave_type
-		self.leave_from_date = leave.from_date
-		self.leave_to_date = leave.to_date
+		self.leave_from_date = chain[0].from_date
+		self.leave_to_date = chain[-1].to_date
 
 	def validate_resume_date(self):
 		# an early return (before the last day of the leave) is allowed, 0 days late
@@ -125,14 +139,10 @@ class ResumeDutyRequest(Document):
 			frappe.throw(_("The resume date cannot be in the future."))
 
 	def validate_duplicate(self):
-		existing = frappe.db.get_value(
-			"Resume Duty Request",
-			{"leave_application": self.leave_application, "docstatus": ["<", 2], "name": ["!=", self.name]},
-			"name",
-		)
+		existing = get_chain_request(self.leave_application, exclude=self.name)
 		if existing:
 			frappe.throw(
-				_("Resume Duty Request {0} already exists for this leave.").format(
+				_("Resume Duty Request {0} already exists for this leave or a leave continuous with it.").format(
 					get_link_to_form("Resume Duty Request", existing)
 				)
 			)
@@ -144,6 +154,38 @@ class ResumeDutyRequest(Document):
 	def set_checkin(self):
 		self.first_checkin_time = get_first_checkin(self.employee, self.resume_date)
 		self.checkin_found = "Yes" if self.first_checkin_time else "No"
+
+
+def get_chain(leave_application):
+	"""The leave's chain; just the leave itself when it is not in one (not approved, or a Business Trip)."""
+	return get_leave_chain(leave_application) or frappe.get_all(
+		"Leave Application",
+		filters={"name": leave_application},
+		fields=["name", "leave_type", "from_date", "to_date", REQUIRED_FIELD],
+	)
+
+
+def get_chain_request(leave_application, exclude=None):
+	"""A draft or submitted Resume Duty Request against any leave of the chain."""
+	filters = {
+		"leave_application": ["in", [row.name for row in get_chain(leave_application)]],
+		"docstatus": ["<", 2],
+	}
+	if exclude:
+		filters["name"] = ["!=", exclude]
+	return frappe.db.get_value("Resume Duty Request", filters, "name")
+
+
+@frappe.whitelist()
+def get_resume_request_for_leave(leave_application):
+	"""For the leave's button: whether its chain needs a request, and the one it already has."""
+	frappe.has_permission("Leave Application", "read", leave_application, throw=True)
+
+	chain = get_leave_chain(leave_application)
+	return {
+		"required": any(row.get(REQUIRED_FIELD) for row in chain),
+		"existing": get_chain_request(leave_application) if chain else None,
+	}
 
 
 def get_working_days_late(employee, expected_resume_date, resume_date):
@@ -190,15 +232,16 @@ def get_resume_details(leave_application, resume_date=None):
 	if not leave:
 		return {}
 
-	expected = get_expected_resume_date(leave.employee, leave.to_date)
+	chain = get_chain(leave_application)
+	expected = get_expected_resume_date(leave.employee, chain[-1].to_date)
 	details = {
 		"employee": leave.employee,
 		"employee_name": leave.employee_name,
 		"department": leave.department,
 		"company": leave.company,
 		"leave_type": leave.leave_type,
-		"leave_from_date": leave.from_date,
-		"leave_to_date": leave.to_date,
+		"leave_from_date": chain[0].from_date,
+		"leave_to_date": chain[-1].to_date,
 		"expected_resume_date": expected,
 	}
 	if resume_date:

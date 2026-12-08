@@ -97,7 +97,8 @@ class IntegrationTestResumeDutyRequest(IntegrationTestCase):
 		self.assertRaises(frappe.ValidationError, make_rdr(draft).validate)
 
 	def test_leave_not_requiring_resume(self):
-		leave = make_leave(self.employee, custom_resume_required=0)
+		# its own dates: not part of the chain of the setUp leave, which needs the request
+		leave = make_leave(self.employee, from_date="2026-09-15", to_date="2026-09-15", custom_resume_required=0)
 		self.assertRaises(frappe.ValidationError, make_rdr(leave).validate)
 
 	def test_duplicate(self):
@@ -219,6 +220,112 @@ class IntegrationTestResumeDutyRequest(IntegrationTestCase):
 			}
 		).db_insert()
 		self.assertTrue(resume_duty.reminder_sent_today(self.employee))
+
+	# Back-to-back leaves (one chain, one request)
+	# --------------------------------------------
+
+	def make_chain(self):
+		"""Tue 1 - Thu 3 Sep, (Fri 4, Sat 5 holidays), Sun 6 - Mon 7, Tue 8: one chain, back on Wed 9."""
+		second = make_leave(self.employee, from_date="2026-09-06", to_date="2026-09-07")
+		third = make_leave(self.employee, from_date="2026-09-08", to_date="2026-09-08", custom_resume_required=0)
+		return [self.leave.name, second.name, third.name]
+
+	def test_leave_chain(self):
+		chain = self.make_chain()
+		later = make_leave(self.employee, from_date="2026-09-10", to_date="2026-09-10")  # Wed 9 worked
+
+		for name in chain:
+			self.assertEqual([row.name for row in resume_duty.get_leave_chain(name)], chain)
+		self.assertEqual([row.name for row in resume_duty.get_leave_chain(later.name)], [later.name])
+
+	def test_business_trip_ends_chain(self):
+		make_leave(self.employee, leave_type="Business Trip", from_date="2026-09-06", to_date="2026-09-07")
+		self.assertEqual([row.name for row in resume_duty.get_leave_chain(self.leave.name)], [self.leave.name])
+
+	def test_rdr_covers_chain(self):
+		chain = self.make_chain()
+		rdr = make_rdr(self.leave, resume_date="2026-09-09")
+		rdr.validate()
+		self.assertEqual(str(rdr.leave_from_date), FROM_DATE)
+		self.assertEqual(str(rdr.leave_to_date), "2026-09-08")
+		self.assertEqual(str(rdr.expected_resume_date), "2026-09-09")
+		self.assertEqual(rdr.working_days_late, 0)
+
+		# from a leave that does not need it itself, as part of the chain
+		third = frappe.get_doc("Leave Application", chain[2])
+		make_rdr(third, resume_date="2026-09-09").validate()
+
+	def test_duplicate_in_chain(self):
+		chain = self.make_chain()
+		make_rdr(self.leave, resume_date="2026-09-09").insert()  # a draft is enough
+		second = frappe.get_doc("Leave Application", chain[1])
+		self.assertRaises(frappe.ValidationError, make_rdr(second, resume_date="2026-09-09").validate)
+
+	def test_submit_and_cancel_update_chain(self):
+		chain = self.make_chain()
+		make_checkin(self.employee, "2026-09-09 07:55:00")
+		rdr = make_rdr(frappe.get_doc("Leave Application", chain[1]), resume_date="2026-09-09").insert()
+		rdr.submit()
+
+		for name in chain:
+			values = frappe.db.get_value(
+				"Leave Application", name, ["custom_resumed_on", "custom_resume_duty_request"], as_dict=True
+			)
+			self.assertEqual(str(values.custom_resumed_on), "2026-09-09", name)
+			self.assertEqual(values.custom_resume_duty_request, rdr.name, name)
+
+		rdr.cancel()
+		for name in chain:
+			self.assertIsNone(frappe.db.get_value("Leave Application", name, "custom_resume_duty_request"), name)
+
+	def test_chain_resumed_from_one_leave(self):
+		"""The reported case: the request was made against the second leave only."""
+		chain = self.make_chain()
+		existing = make_rdr(frappe.get_doc("Leave Application", chain[1]), resume_date="2026-09-09")
+		existing.name, existing.docstatus = "_T-RDR-CHAIN", 1
+		existing.db_insert()
+
+		make_new_leave(self.employee).validate_previous_leave_resumed()  # not blocked
+		with patch.object(resume_duty, "send_reminder") as send_reminder:
+			resume_duty.send_resume_duty_reminders()
+		self.assertNotIn(self.employee, [call.args[0] for call in send_reminder.call_args_list])
+
+		# the patch marks the other leaves too
+		frappe.db.set_value("Leave Application", chain[1], {"custom_resumed_on": "2026-09-09", "custom_resume_duty_request": existing.name})
+		resume_duty.backfill_leave_chains()
+		for name in chain:
+			self.assertEqual(frappe.db.get_value("Leave Application", name, "custom_resume_duty_request"), existing.name)
+			self.assertEqual(str(frappe.db.get_value("Leave Application", name, "custom_resumed_on")), "2026-09-09")
+
+	def test_reminder_once_per_chain(self):
+		chain = self.make_chain()
+		with patch.object(resume_duty, "send_reminder") as send_reminder:
+			resume_duty.send_resume_duty_reminders()
+
+		calls = [call for call in send_reminder.call_args_list if call.args[0] == self.employee]
+		self.assertEqual(len(calls), 1)
+		pending = calls[0].args[1]
+		self.assertEqual(len(pending), 1)
+		self.assertEqual(pending[0].names, chain)
+		self.assertEqual(str(pending[0].to_date), "2026-09-08")
+		self.assertEqual(str(pending[0].expected_resume_date), "2026-09-09")
+
+	def test_chain_not_ended_not_pending(self):
+		"""The first leave has ended but the next one runs on: not back yet, so nothing is held back."""
+		tomorrow = frappe.utils.add_days(frappe.utils.today(), 1)
+		running = make_leave(self.other_employee, from_date=frappe.utils.add_days(tomorrow, -3), to_date=frappe.utils.add_days(tomorrow, -2))
+		make_leave(self.other_employee, from_date=frappe.utils.add_days(tomorrow, -1), to_date=tomorrow)
+
+		self.assertFalse(resume_duty.chain_awaiting_resume(resume_duty.get_leave_chain(running.name)))
+		make_new_leave(self.other_employee).validate_previous_leave_resumed()
+
+	def test_extension_not_blocked(self):
+		# the leave ends Thu 3; a leave from Sun 6 (after the weekend) carries it on
+		make_new_leave(self.employee, from_date="2026-09-06", to_date="2026-09-07").validate_previous_leave_resumed()
+
+		# a working day between: back from leave first
+		later = make_new_leave(self.employee, from_date="2026-09-07", to_date="2026-09-08")
+		self.assertRaises(frappe.ValidationError, later.validate_previous_leave_resumed)
 
 
 def make_employee(name):
