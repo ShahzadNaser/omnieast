@@ -14,3 +14,5 @@ omnieast.patches.v16.live_leave_balance_setup
 # Related Party Balances: mapping on Affiliate Accounts, role to Shamim, Accounting shortcut
 omnieast.patches.related_party.related_party_balances_setup
 omnieast.patches.v16.it_request_types #rerun1
+# Resume Duty Request: back-to-back leaves share one request, mark the rest of each chain as resumed
+execute:from omnieast.overrides.resume_duty import backfill_leave_chains; backfill_leave_chains()
