@@ -303,7 +303,7 @@
    "label": "New User"
   },
   {
-   "fetch_from": "employee.saudi_id_iqama_number",
+   "fetch_from": "employee.custom_saudi_id_iqama_number",
    "fetch_if_empty": 1,
    "fieldname": "iqama_no",
    "fieldtype": "Data",
