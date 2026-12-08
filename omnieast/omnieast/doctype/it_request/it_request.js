@@ -41,7 +41,7 @@ function show_declaration(frm) {
 		return;
 	}
 	frappe.call({
-		method: "jawaerp.jawaerp.doctype.it_request.it_request.get_declaration_text",
+		method: "omnieast.omnieast.doctype.it_request.it_request.get_declaration_text",
 		args: { request_type: frm.doc.request_type },
 		callback: (r) => field.$wrapper.html(r.message ? `<div class="ql-editor read-mode">${r.message}</div>` : ""),
 	});
