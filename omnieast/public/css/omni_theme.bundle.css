@@ -322,6 +322,15 @@ input[type="checkbox"]:checked { background-color: var(--jb-primary) !important;
 [data-theme="dark"] .frappe-control [style*="background:#fff3cd"] *,
 [data-theme="dark"] .frappe-control [style*="background: #fff3cd"] * { color: inherit !important; }
 
+/* night mode: text pasted into comments / text editors from a light page
+   carries inline colours (e.g. color: rgb(15,15,15), a grey highlight), so it
+   renders dark-on-dark and can't be read. Drop the pasted colours and use the
+   theme's own text, link and background colours instead. */
+[data-theme="dark"] .ql-editor [style*="color"] { color: var(--text-color) !important; }
+[data-theme="dark"] .ql-editor a[style*="color"],
+[data-theme="dark"] .ql-editor [style*="color"] a { color: var(--jb-accent-hi) !important; }
+[data-theme="dark"] .ql-editor [style*="background"] { background: transparent !important; }
+
 
 /* ---------- 12c. Desktop (v16 home / app launcher) ------------------- */
 /* /desk has its own top bar and no rail: carry the rail's gradient into
