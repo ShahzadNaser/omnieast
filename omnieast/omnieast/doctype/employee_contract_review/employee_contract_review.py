@@ -49,7 +49,6 @@ SEND_HR_HEADS_UP = True
 HR_CC = ["fahad.t@ssc-fm.com"]
 
 ERP_NAME = "OMNI East ERP"
-SITE = "omnieast.k.frappe.cloud"
 BRANDS = {
 	"Services and Support Co. (SSC)": {
 		"primary": "#2b5ca8",
@@ -57,7 +56,7 @@ BRANDS = {
 		"accent": "#4fb848",
 		"accent2": "#6ccf5f",
 		"tint": "#eef4fb",
-		"logo": "https://omnieast.k.frappe.cloud/files/ssc_header1.png",
+		"logo": "/files/ssc_header1.png",
 		"logo_w": 200,
 		"logo_h": 37,
 		"company": "Services and Support Co. (SSC)",
@@ -69,7 +68,7 @@ BRANDS = {
 		"accent": "#3f9d70",
 		"accent2": "#56b185",
 		"tint": "#eef0fa",
-		"logo": "https://omnieast.k.frappe.cloud/files/OMNI%20LOGO.png",
+		"logo": "/files/OMNI%20LOGO.png",
 		"logo_w": 162,
 		"logo_h": 40,
 		"company": "Omni East Company",
@@ -77,6 +76,12 @@ BRANDS = {
 	},
 }
 DEFAULT_BRAND = "Omni East Company"
+
+
+def _site():
+	"""This site's own address (no scheme), so emails follow a domain change."""
+	return get_url().split("://", 1)[-1]
+
 
 # Review
 # ------
@@ -640,9 +645,9 @@ def send_digest(recipients, cc, rows, manager):
 		'<strong style="color:{p};">{co}</strong><br>{sent} &middot; {site}</td></tr>'
 		"</table></td></tr></table>"
 	).format(
-		font=font, p=b["primary"], a=b["accent"], t=b["tint"], logo=b["logo"], co=escape(b["company"]),
+		font=font, p=b["primary"], a=b["accent"], t=b["tint"], logo=get_url(b["logo"]), co=escape(b["company"]),
 		title=escape(title), intro=escape(intro), warn=warn, th=th, trs=trs, note=escape(note),
-		sent=_("Sent automatically from {0}").format(ERP_NAME), site=SITE,
+		sent=_("Sent automatically from {0}").format(ERP_NAME), site=_site(),
 	)
 	frappe.sendmail(
 		recipients=recipients,
@@ -910,7 +915,7 @@ def render_email(doc, badge, intro, actions=None, note=None):
 		a=b["accent"],
 		a2=b["accent2"],
 		t=b["tint"],
-		logo=b["logo"],
+		logo=get_url(b["logo"]),
 		logo_size=logo_size,
 		co=escape(b["company"]),
 		font=font,
@@ -926,6 +931,6 @@ def render_email(doc, badge, intro, actions=None, note=None):
 		note=note_html,
 		buttons=buttons,
 		sent=_("Sent automatically from {0}").format(ERP_NAME),
-		site=SITE,
+		site=_site(),
 		confidential=confidential,
 	)
