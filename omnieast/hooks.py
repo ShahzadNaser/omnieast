@@ -157,6 +157,8 @@ _ACCOUNT_RESTRICTED_DOCTYPES = (
 # ISS-2026-00109: employees see only their own Resume Duty Requests, whatever their User Permissions are
 permission_query_conditions = {
     "Resume Duty Request": "omnieast.omnieast.doctype.resume_duty_request.resume_duty_request.get_permission_query_conditions",
+    # IT Team sees all IT Requests; others their own, as department manager or as assignee
+    "IT Request": "omnieast.omnieast.doctype.it_request.it_request.get_permission_query_conditions",
     **{
         doctype: "omnieast.permissions.account_restriction.get_permission_query_conditions"
         for doctype in _ACCOUNT_RESTRICTED_DOCTYPES
@@ -165,6 +167,7 @@ permission_query_conditions = {
 
 has_permission = {
     "Resume Duty Request": "omnieast.omnieast.doctype.resume_duty_request.resume_duty_request.has_permission",
+    "IT Request": "omnieast.omnieast.doctype.it_request.it_request.has_permission",
     **{
         doctype: "omnieast.permissions.account_restriction.has_permission"
         for doctype in _ACCOUNT_RESTRICTED_DOCTYPES

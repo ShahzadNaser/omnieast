@@ -15,6 +15,7 @@
   "request_date",
   "requested_by",
   "department",
+  "department_manager",
   "designation",
   "branch",
   "letter_head",
@@ -148,6 +149,8 @@
   "declaration_text",
   "declaration_accepted",
   "section_it",
+  "assigned_to",
+  "it_status",
   "processed_by",
   "processed_on",
   "user_name_issued",
@@ -192,6 +195,7 @@
    "description": "The person the request is for",
    "fieldname": "employee",
    "fieldtype": "Link",
+   "ignore_user_permissions": 1,
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Employee",
@@ -212,6 +216,7 @@
    "fetch_if_empty": 1,
    "fieldname": "company",
    "fieldtype": "Link",
+   "ignore_user_permissions": 1,
    "in_standard_filter": 1,
    "label": "Company",
    "options": "Company",
@@ -251,14 +256,25 @@
    "fetch_from": "employee.department",
    "fieldname": "department",
    "fieldtype": "Link",
+   "ignore_user_permissions": 1,
    "label": "Department",
    "options": "Department",
+   "read_only": 1
+  },
+  {
+   "description": "User of the employee's Reports To, filled on save. Approves at the Department Manager stage",
+   "fieldname": "department_manager",
+   "fieldtype": "Link",
+   "ignore_user_permissions": 1,
+   "label": "Department Manager",
+   "options": "User",
    "read_only": 1
   },
   {
    "fetch_from": "employee.designation",
    "fieldname": "designation",
    "fieldtype": "Link",
+   "ignore_user_permissions": 1,
    "label": "Designation",
    "options": "Designation",
    "read_only": 1
@@ -268,6 +284,7 @@
    "fetch_if_empty": 1,
    "fieldname": "branch",
    "fieldtype": "Link",
+   "ignore_user_permissions": 1,
    "label": "Branch",
    "options": "Branch"
   },
@@ -322,6 +339,7 @@
    "description": "Give the same access as this employee",
    "fieldname": "copy_access_from",
    "fieldtype": "Link",
+   "ignore_user_permissions": 1,
    "label": "Copy Access From",
    "options": "Employee"
   },
@@ -671,6 +689,7 @@
   {
    "fieldname": "folder_custodian",
    "fieldtype": "Link",
+   "ignore_user_permissions": 1,
    "label": "Folder Custodian",
    "options": "Employee"
   },
@@ -730,6 +749,7 @@
   {
    "fieldname": "visitor_department",
    "fieldtype": "Link",
+   "ignore_user_permissions": 1,
    "label": "Visitor Department",
    "options": "Department"
   },
@@ -955,6 +975,7 @@
   {
    "fieldname": "new_department",
    "fieldtype": "Link",
+   "ignore_user_permissions": 1,
    "label": "New Department",
    "options": "Department"
   },
@@ -1021,6 +1042,32 @@
    "permlevel": 1
   },
   {
+   "allow_on_submit": 1,
+   "description": "IT Team member chosen by the IT Manager. Gets the task when the request is approved",
+   "fieldname": "assigned_to",
+   "fieldtype": "Link",
+   "ignore_user_permissions": 1,
+   "in_standard_filter": 1,
+   "label": "Assigned To",
+   "no_copy": 1,
+   "options": "User",
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "it_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "IT Status",
+   "no_copy": 1,
+   "options": "\nOpen\nIn Progress\nOn Hold\nDone",
+   "permlevel": 1,
+   "read_only_depends_on": "eval:doc.docstatus!=1"
+  },
+  {
+   "allow_on_submit": 1,
    "fieldname": "processed_by",
    "fieldtype": "Link",
    "label": "Processed By",
@@ -1028,12 +1075,14 @@
    "permlevel": 1
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "processed_on",
    "fieldtype": "Datetime",
    "label": "Processed On",
    "permlevel": 1
   },
   {
+   "allow_on_submit": 1,
    "depends_on": "eval:doc.request_type=='New User' || doc.request_type=='Visitor Network Access'",
    "fieldname": "user_name_issued",
    "fieldtype": "Data",
@@ -1041,6 +1090,7 @@
    "permlevel": 1
   },
   {
+   "allow_on_submit": 1,
    "depends_on": "eval:doc.request_type=='New User'",
    "fieldname": "extension_no",
    "fieldtype": "Data",
@@ -1048,6 +1098,7 @@
    "permlevel": 1
   },
   {
+   "allow_on_submit": 1,
    "depends_on": "eval:doc.request_type=='Email ID Request'",
    "fieldname": "email_id_issued",
    "fieldtype": "Data",
@@ -1059,6 +1110,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "it_remarks",
    "fieldtype": "Small Text",
    "label": "IT Remarks",
@@ -1146,7 +1198,7 @@
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-06 14:17:59.354401",
+ "modified": "2026-12-15 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Omnieast",
  "name": "IT Request",

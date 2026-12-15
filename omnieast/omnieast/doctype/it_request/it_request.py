@@ -11,15 +11,27 @@ ticked, the declaration accepted, the visitor period and time order.
 Workflow, roles, user permissions, print format and notifications are set up on each site, not in
 the app. For the workflow conditions, validate copies the approval levels of the request's company
 from its IT Request Type (need_* flags) and sets is_isd and needs_edit_rights.
+
+Approval and assignment (the site workflow uses these):
+- department_manager: the user of the employee's Reports To, for the Department Manager stage
+  condition (doc.department_manager == frappe.session.user). Empty when that employee has no user.
+- On the action that leads to IT Request Settings > Assign On Workflow State, the form asks the
+  IT Manager for an IT Team member (assigned_to). On submit (final approval) that user is assigned
+  the request and IT Status becomes Open; IT Status Done closes the assignment.
+- Access: the IT Team Role, the Director Role and System Manager see all requests; anyone else
+  sees requests they created, of their own employee record, where they are the department manager
+  or the assigned user (permission hooks below). User Permissions are not applied to this DocType's
+  Employee/Company/Department/Designation/Branch links, so they do not hide requests from the IT Team.
 """
 
+import inspect
 import re
 
 import frappe
 from frappe import _
 from frappe.model import no_value_fields, table_fields
 from frappe.model.document import Document
-from frappe.utils import cint, date_diff, get_time
+from frappe.utils import cint, date_diff, get_time, now_datetime
 
 # Request Type -> checkboxes of which at least one must be ticked
 AT_LEAST_ONE = {
@@ -39,11 +51,61 @@ class ITRequest(Document):
 		self.validate_request_type()
 		self.clear_hidden_fields()
 		self.validate_employee_company()
+		self.validate_employee_access()
+		self.set_department_manager()
 		self.validate_mandatory_depends_on()
 		self.validate_type_checks()
 		self.validate_type_rules()
 		self.set_workflow_flags()
+		self.validate_assignee()
 		self.validate_it_processing()
+
+	def before_submit(self):
+		self.it_status = self.it_status or "Open"
+
+	def on_submit(self):
+		if self.assigned_to:
+			assign_request(self, self.assigned_to)
+
+	def before_update_after_submit(self):
+		if self.has_value_changed("it_status") and self.it_status == "Done":
+			self.processed_by = self.processed_by or frappe.session.user
+			self.processed_on = self.processed_on or now_datetime()
+
+	def on_update_after_submit(self):
+		if self.has_value_changed("it_status") and self.it_status == "Done":
+			close_assignments(self)
+
+	def validate_employee_access(self):
+		"""User Permissions are not applied to the Employee link (so the IT Team sees every request),
+		so check here that a user without full access raises requests only for their own employee
+		record or for an employee who reports to them."""
+		if not self.employee or not (self.is_new() or self.has_value_changed("employee")):
+			return
+		user = frappe.session.user
+		if has_full_access(user):
+			return
+		employee = frappe.db.get_value("Employee", self.employee, ["user_id", "reports_to"], as_dict=True) or {}
+		if employee.get("user_id") == user:
+			return
+		if employee.get("reports_to") and frappe.db.get_value("Employee", employee.reports_to, "user_id") == user:
+			return
+		frappe.throw(_("You can raise an IT Request only for yourself or for an employee who reports to you."))
+
+	def set_department_manager(self):
+		"""The user of the employee's Reports To, set when the employee is chosen, so a later change
+		in Reports To does not move a request that is already in approval."""
+		if self.employee and (self.is_new() or self.has_value_changed("employee") or not self.department_manager):
+			reports_to = frappe.db.get_value("Employee", self.employee, "reports_to")
+			self.department_manager = reports_to and frappe.db.get_value("Employee", reports_to, "user_id") or None
+
+	def validate_assignee(self):
+		if self.assigned_to and not is_it_team_member(self.assigned_to):
+			frappe.throw(_("{0} is not an IT Team member.").format(self.assigned_to))
+		state = get_settings().assign_state
+		if state and self.get("workflow_state") == state and self.has_value_changed("workflow_state") \
+				and not self.assigned_to:
+			frappe.throw(_("Select the IT Team member to assign this request to."))
 
 	def validate_request_type(self):
 		if not cint(frappe.db.get_value("IT Request Type", self.request_type, "enabled")):
@@ -162,3 +224,130 @@ def get_declaration_text(request_type):
 	frappe.has_permission("IT Request", "read", throw=True)
 	field = "email_declaration_text" if request_type == "Email ID Request" else "undertaking_text"
 	return frappe.db.get_single_value("IT Request Settings", field) or ""
+
+
+# ---------------------------------------------------------------------------------------------
+# Assignment to an IT Team member
+
+
+def get_settings():
+	settings = frappe.get_cached_doc("IT Request Settings")
+	return frappe._dict(
+		it_team_role=settings.get("it_team_role") or "IT Team",
+		director_role=settings.get("director_role"),
+		assign_state=settings.get("assign_state") or "IT Manager Approved",
+	)
+
+
+def get_it_team_users():
+	role = get_settings().it_team_role
+	users = frappe.get_all("Has Role", filters={"role": role, "parenttype": "User"}, pluck="parent")
+	if not users:
+		return []
+	return frappe.get_all("User", filters={"name": ("in", users), "enabled": 1, "user_type": "System User"},
+		fields=["name", "full_name"], order_by="full_name asc")
+
+
+def is_it_team_member(user):
+	return get_settings().it_team_role in frappe.get_roles(user)
+
+
+def assign_request(doc, user):
+	"""Close the request's open assignments and assign it to user (ToDo + notification)."""
+	from frappe.desk.form import assign_to
+
+	close_assignments(doc)
+	args = {
+		"assign_to": [user],
+		"doctype": doc.doctype,
+		"name": doc.name,
+		"description": _("{0} for {1}").format(doc.request_type, doc.employee_name or doc.employee),
+	}
+	if "ignore_permissions" in inspect.signature(assign_to.add).parameters:
+		assign_to.add(args, ignore_permissions=True)
+	else:  # Frappe 13/14: add(args)
+		assign_to.add(args)
+
+
+def close_assignments(doc):
+	for todo in frappe.get_all("ToDo", filters={"reference_type": doc.doctype, "reference_name": doc.name,
+			"status": "Open"}, pluck="name"):
+		frappe.db.set_value("ToDo", todo, "status", "Closed")
+
+
+@frappe.whitelist()
+def get_assign_dialog_data(name, action):
+	"""For the form: whether this workflow action leads to the assign state, and the IT Team users."""
+	from frappe.model.workflow import get_transitions
+
+	doc = frappe.get_doc("IT Request", name)
+	doc.check_permission("read")
+	state = get_settings().assign_state
+	next_states = [t.get("next_state") for t in get_transitions(doc) if t.get("action") == action]
+	return {
+		"ask": state in next_states,
+		"users": get_it_team_users() if state in next_states else [],
+		"assigned_to": doc.assigned_to,
+	}
+
+
+@frappe.whitelist()
+def get_it_team_members():
+	if not has_full_access(frappe.session.user):
+		frappe.throw(_("Not permitted"), frappe.PermissionError)
+	return get_it_team_users()
+
+
+@frappe.whitelist()
+def set_assignee(name, user):
+	"""Store the IT Team member chosen by the IT Manager. On a submitted request the IT Team can
+	(re)assign directly; before that the workflow action that follows carries the value."""
+	doc = frappe.get_doc("IT Request", name)
+	doc.check_permission("read")
+	if not is_it_team_member(user):
+		frappe.throw(_("{0} is not an IT Team member.").format(user))
+	if doc.docstatus == 1:
+		if not is_it_team_member(frappe.session.user):
+			frappe.throw(_("Only the IT Team can assign an approved request."), frappe.PermissionError)
+		doc.db_set("assigned_to", user)
+		assign_request(doc, user)
+	elif doc.docstatus == 0:
+		from frappe.model.workflow import get_transitions
+
+		if not get_transitions(doc):
+			frappe.throw(_("You cannot assign this request at its current stage."), frappe.PermissionError)
+		doc.db_set("assigned_to", user, update_modified=False)
+	return user
+
+
+# ---------------------------------------------------------------------------------------------
+# Permissions (hooks.py: permission_query_conditions and has_permission)
+
+
+def has_full_access(user):
+	if user == "Administrator":
+		return True
+	settings = get_settings()
+	full_access_roles = {"System Manager", settings.it_team_role, settings.director_role} - {None}
+	return bool(full_access_roles & set(frappe.get_roles(user)))
+
+
+def get_permission_query_conditions(user=None, *args, **kwargs):
+	user = user or frappe.session.user
+	if has_full_access(user):
+		return ""
+	u = frappe.db.escape(user)
+	return (
+		f"(`tabIT Request`.`owner` = {u} or `tabIT Request`.`department_manager` = {u}"
+		f" or `tabIT Request`.`assigned_to` = {u}"
+		f" or `tabIT Request`.`employee` in (select `name` from `tabEmployee` where `user_id` = {u}))"
+	)
+
+
+def has_permission(doc, ptype=None, user=None, *args, **kwargs):
+	user = user or frappe.session.user
+	if ptype == "create" or doc.is_new() or has_full_access(user):
+		return True
+	if user in (doc.owner, doc.department_manager, doc.assigned_to):
+		return True
+	return bool(doc.employee and frappe.db.get_value("Employee", doc.employee, "user_id") == user)
