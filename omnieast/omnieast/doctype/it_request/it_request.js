@@ -17,6 +17,52 @@ frappe.ui.form.on("IT Request", {
 
 	refresh(frm) {
 		show_declaration(frm);
+		// IT Team (write on the IT Department Use Only fields) can assign or reassign an approved request
+		if (frm.doc.docstatus === 1 && frm.perm[1] && frm.perm[1].write) {
+			frm.add_custom_button(frm.doc.assigned_to ? __("Reassign") : __("Assign IT Member"), () =>
+				pick_it_member(frm, (user) =>
+					frappe
+						.call({
+							method: `${METHOD_PATH}.set_assignee`,
+							args: { name: frm.doc.name, user },
+							freeze: true,
+						})
+						.then(() => frm.reload_doc())
+				)
+			);
+		}
+	},
+
+	// The IT Manager picks the IT Team member on the action that leads to
+	// IT Request Settings > Assign On Workflow State.
+	before_workflow_action(frm) {
+		return frappe
+			.call({
+				method: `${METHOD_PATH}.get_assign_dialog_data`,
+				args: { name: frm.doc.name, action: frm.selected_workflow_action },
+			})
+			.then(({ message }) => {
+				if (!message || !message.ask) return;
+				frappe.dom.unfreeze(); // the workflow freezes the page before this event
+				return new Promise((resolve, reject) => {
+					pick_it_member(
+						frm,
+						(user) =>
+							frappe
+								.call({
+									method: `${METHOD_PATH}.set_assignee`,
+									args: { name: frm.doc.name, user },
+								})
+								.then(() => {
+									frm.doc.assigned_to = user;
+									frappe.dom.freeze();
+									resolve();
+								}, reject),
+						reject,
+						message.users
+					);
+				});
+			});
 	},
 
 	request_type(frm) {
@@ -32,6 +78,43 @@ frappe.ui.form.on("IT Request", {
 		}
 	},
 });
+
+const METHOD_PATH = "omnieast.omnieast.doctype.it_request.it_request";
+
+// Dialog to choose an IT Team member; calls on_pick(user), or on_cancel() if closed without choosing.
+function pick_it_member(frm, on_pick, on_cancel, users) {
+	const show = (users) => {
+		if (!users.length) {
+			frappe.msgprint(__("No enabled user has the IT Team role (IT Request Settings)."));
+			on_cancel && on_cancel();
+			return;
+		}
+		let picked = false;
+		const d = new frappe.ui.Dialog({
+			title: __("Assign to IT Team Member"),
+			fields: [
+				{
+					fieldname: "user",
+					fieldtype: "Select",
+					label: __("IT Team Member"),
+					reqd: 1,
+					options: users.map((u) => ({ value: u.name, label: u.full_name || u.name })),
+					default: frm.doc.assigned_to || "",
+				},
+			],
+			primary_action_label: __("Assign"),
+			primary_action(values) {
+				picked = true;
+				d.hide();
+				on_pick(values.user);
+			},
+		});
+		d.onhide = () => !picked && on_cancel && on_cancel();
+		d.show();
+	};
+	if (users) return show(users);
+	frappe.call({ method: `${METHOD_PATH}.get_it_team_members` }).then(({ message }) => show(message || []));
+}
 
 function show_declaration(frm) {
 	const field = frm.get_field("declaration_text");

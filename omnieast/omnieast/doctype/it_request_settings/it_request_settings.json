@@ -6,7 +6,11 @@
  "field_order": [
   "undertaking_text",
   "email_declaration_text",
-  "visitor_max_days"
+  "visitor_max_days",
+  "section_workflow",
+  "it_team_role",
+  "director_role",
+  "assign_state"
  ],
  "fields": [
   {
@@ -27,11 +31,38 @@
    "fieldname": "visitor_max_days",
    "fieldtype": "Int",
    "label": "Visitor Max Days"
+  },
+  {
+   "fieldname": "section_workflow",
+   "fieldtype": "Section Break",
+   "label": "Workflow and Assignment"
+  },
+  {
+   "default": "IT Team",
+   "description": "Users with this role see all IT Requests, can be assigned a request and update its IT Status",
+   "fieldname": "it_team_role",
+   "fieldtype": "Link",
+   "label": "IT Team Role",
+   "options": "Role"
+  },
+  {
+   "description": "Optional. Users with this role also see all IT Requests (e.g. Director of IT)",
+   "fieldname": "director_role",
+   "fieldtype": "Link",
+   "label": "Director Role",
+   "options": "Role"
+  },
+  {
+   "default": "IT Manager Approved",
+   "description": "Workflow state the IT Manager's approval leads to. On that action the IT Manager picks the IT Team member",
+   "fieldname": "assign_state",
+   "fieldtype": "Data",
+   "label": "Assign On Workflow State"
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-06 12:00:00.000000",
+ "modified": "2026-12-15 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Omnieast",
  "name": "IT Request Settings",
